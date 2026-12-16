@@ -12,6 +12,7 @@
 //  - IOKit Root entry publishes OSKernelCPUType and OSKernelCPUSubtype.
 #include <CoreFoundation/CoreFoundation.h>
 #include <IOKit/IOKitLib.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <mach/mach.h>
@@ -699,8 +700,14 @@ int main(void) {
   }
 
   // 14. pipe2(2) and dup3(2) (Darwin 27 syscalls 148 and 149): flag translation,
-  //     register-return pipe2 ABI, and EINVAL validation.
+  //     register-return pipe2 ABI, and EINVAL validation. Both entry points are looked
+  //     up at run time: iOS 18's libSystem does not export the Darwin 27 wrappers.
   {
+    int (*pipe2)(int[2], int) = reinterpret_cast<int (*)(int[2], int)>(dlsym(RTLD_DEFAULT, "pipe2"));
+    int (*dup3)(int, int, int) = reinterpret_cast<int (*)(int, int, int)>(dlsym(RTLD_DEFAULT, "dup3"));
+    if (!pipe2 || !dup3) {
+      printf("pipe2+dup3: skipped (not in this iOS)\n");
+    } else {
     int ok = 1;
     int pfd[2] = {-1, -1};
     if (pipe2(pfd, O_CLOEXEC | O_NONBLOCK) != 0 || pfd[0] < 0 || pfd[1] < 0) {
@@ -748,6 +755,7 @@ int main(void) {
     }
     printf("pipe2+dup3: %s\n", ok ? "ok" : "FAIL");
     bad += !ok;
+    }
   }
 
   // 15. task_info arm64 Darwin ABI flavors: TASK_BASIC_INFO (64_2=18), TASK_BASIC_INFO_32 (4),

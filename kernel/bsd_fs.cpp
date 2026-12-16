@@ -22,6 +22,7 @@
 #include <atomic>
 #include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include "cred.h"
@@ -229,15 +230,24 @@ int clone_tree(const char* src, const char* dst, bool own, int depth = 0) {
     if (mkdir(dst, (st.st_mode & 07777) | 0700) != 0) return d::err(errno);
     DIR* dir = opendir(src);
     if (!dir) return d::err(errno);
+    char* s2 = static_cast<char*>(std::malloc(path::kMax));
+    char* d2 = static_cast<char*>(std::malloc(path::kMax));
+    if (!s2 || !d2) {
+      std::free(s2);
+      std::free(d2);
+      closedir(dir);
+      return d::ENOMEM_;
+    }
     int e = 0;
     while (dirent* de = readdir(dir)) {
       if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
-      char s2[path::kMax], d2[path::kMax];
-      if (snprintf(s2, sizeof s2, "%s/%s", src, de->d_name) >= static_cast<int>(sizeof s2) ||
-          snprintf(d2, sizeof d2, "%s/%s", dst, de->d_name) >= static_cast<int>(sizeof d2)) { e = d::ENAMETOOLONG_; break; }
+      if (snprintf(s2, path::kMax, "%s/%s", src, de->d_name) >= static_cast<int>(path::kMax) ||
+          snprintf(d2, path::kMax, "%s/%s", dst, de->d_name) >= static_cast<int>(path::kMax)) { e = d::ENAMETOOLONG_; break; }
       if ((e = clone_tree(s2, d2, own, depth + 1))) break;
     }
     closedir(dir);
+    std::free(s2);
+    std::free(d2);
     if (e) return e;
   } else if (S_ISFIFO(st.st_mode) || S_ISSOCK(st.st_mode) || S_ISCHR(st.st_mode) ||
              S_ISBLK(st.st_mode)) {

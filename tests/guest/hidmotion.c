@@ -81,6 +81,38 @@ static int check(const char* name, Make make) {
 // the device orientation usage (100 + UIDeviceOrientation), with a child carrying the time of
 // the sample (vendor-defined, page 0xFF15 usage 2, a u64).
 static int orientation(void) {
+  for (size_t ps = 24; ps <= 48; ps += 4) {
+    uint8_t b[256];
+    memset(b, 0, sizeof b);
+    uint64_t ts = 5678;
+    memcpy(b, &ts, 8);
+    uint32_t one = 1, two = 2, ps32 = (uint32_t)ps, ten = 10, usage = 103, page = 0xFF15, vusage = 2, eight = 8;
+    memcpy(b + 24, &two, 4);
+    memcpy(b + 28 + 0, &ps32, 4);
+    memcpy(b + 28 + 4, &ten, 4);
+    memcpy(b + 28 + 16, &usage, 4);
+    memcpy(b + 28 + ps - 4, &one, 4);
+    size_t c = 28 + ps;
+    memcpy(b + c, &ts, 8);
+    uint32_t csize = 36, ctype = 1, clen = 8, version = 0;
+    memcpy(b + c + 24, &one, 4);
+    memcpy(b + c + 28 + 0, &csize, 4);
+    memcpy(b + c + 28 + 4, &ctype, 4);
+    b[c + 28 + 12] = 1;
+    memcpy(b + c + 28 + 16, &page, 2);
+    memcpy(b + c + 28 + 18, &vusage, 2);
+    memcpy(b + c + 28 + 20, &version, 4);
+    memcpy(b + c + 28 + 24, &clen, 4);
+    uint64_t tv = 0x123456789;
+    memcpy(b + c + 28 + 28, &tv, 8);
+    IOHIDEventRef r = IOHIDEventCreateWithBytesInternal(NULL, b, c + 28 + 36);
+    CFArrayRef ch = r ? IOHIDEventGetChildren(r) : NULL;
+    printf("layout ps=%zu: e=%d type %u usage %ld children %ld page %lx usage %ld\n", ps, r != NULL,
+           r ? IOHIDEventGetType(r) : 0, r ? (long)IOHIDEventGetIntegerValue(r, 0xA0004) : -1L,
+           ch ? (long)CFArrayGetCount(ch) : -1L,
+           ch && CFArrayGetCount(ch) ? (long)IOHIDEventGetIntegerValue((IOHIDEventRef)CFArrayGetValueAtIndex(ch, 0), 0x10000) : -1L,
+           ch && CFArrayGetCount(ch) ? (long)IOHIDEventGetIntegerValue((IOHIDEventRef)CFArrayGetValueAtIndex(ch, 0), 0x10001) : -1L);
+  }
   struct {
     struct Header h;
     uint32_t size, type, options;
