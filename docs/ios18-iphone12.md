@@ -43,3 +43,20 @@ invented:
   API 31+; T7250), PanVK first in `AUTO` driver selection, small-floor attempt for PanVK, and
   60 Hz refresh cap through the existing small-floor options.
 - `PhoneDisplay` default scale: 2 on Unisoc low-end devices (`780×1688` at 390 pt), 3 elsewhere.
+
+## First CI run against 18.6.2 (2026-12-16)
+
+The `Test` workflow run [49831399271](https://github.com/ReVerfyx/UMSDroid/actions/runs/49831399271)
+on commit `6536fc2` downloaded Apple's iOS 18.6.2 IPSW, built `ikernel` and host `fwprep`,
+and `fwprep install -local-ipsw` completed (≈1m22s) with the new device tree, OS cryptex,
+App cryptex and System volume. The guest tests then ran against that root:
+
+- 55 test programs passed, including `foundation`, `spawn`, `fork`, `xpcreply`, `network`,
+  `surfaceport`, `mainpanel`, `workloops` and `taskdyld`.
+- 4 failed: `clone` (segmentation fault after ~57s), `bootfixes` (failed), `kqclear`
+  (trace/breakpoint trap after ~57s), `hidmotion` (failed). Their output does not yet
+  identify whether the cause is an iOS 18-vs-27 behaviour in `ikernel`, a missing sysctl/
+  kernel detail, or a guest-test assumption; they must be investigated on a build with
+  symbols before iOS 18 support is called complete.
+- The separate APK workflow could not acquire the `xcode-27` macOS runner on this fork
+  during the first attempts, so no CI-built APK artifact exists yet.
