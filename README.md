@@ -35,7 +35,7 @@ emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's X
 
 <p align="center">
   <a href="https://youtube.com/shorts/Af5EwiU-crM">Watch the upstream demo: iOS 27.2 running on Android in an ordinary app</a>
-  · Interactive preview at <a href="https://idroid.run/">idroid.run</a>
+  · Interactive preview at <a href="https://reverfyx.github.io/UMSDroid/">reverfyx.github.io/UMSDroid</a>
 </p>
 
 ## What it can do

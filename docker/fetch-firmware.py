@@ -18,17 +18,18 @@ import zlib
 CONTENT_RANGE_RE = re.compile(r"^bytes (\d+)-(\d+)/(\d+|\*)$")
 
 DEVICES = {
-    "iPhone14,7": {
-        "name": "iPhone 14 (iOS 27.2.1 / 24B156)",
+    "iPhone13,3": {
+        "name": "iPhone 12 Pro (iOS 18.6.2 / 22G100)",
         "url": (
-            "https://updates.cdn-apple.com/2026FallFCS/"
-            "c88fcdd7-5c0b-4f57-81f3-42fc081327fc/"
-            "iPhone14,7_27.2.1_24B156_Restore.ipsw"
+            "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-21198/"
+            "CFC46EB2-5D2B-40B2-8BF4-18F5A2872E3C/"
+            "iPhone13,2,iPhone13,3_18.6.2_22G100_Restore.ipsw"
         ),
         "members": {
-            "Firmware/all_flash/DeviceTree.d27ap.im4p": 51588,
-            "141-09773-235.dmg.aea": 2415919104,
-            "141-10327-223.dmg.aea": 8388608000,
+            "Firmware/all_flash/DeviceTree.d53pap.im4p": 49808,
+            "043-18958-102.dmg": 8216807,
+            "043-18969-102.dmg.aea": 1677721600,
+            "043-18510-102.dmg.aea": 6979321856,
         },
     },
     "Watch7,1": {
@@ -72,7 +73,7 @@ def http_range(url: str, start: int, end: int | None = None, tail: int | None = 
     else:
         raise ValueError("either end or tail must be specified for bounded metadata range read")
 
-    req = urllib.request.Request(url, headers={"Range": hdr, "User-Agent": "iDroid-docker/1.0"})
+    req = urllib.request.Request(url, headers={"Range": hdr, "User-Agent": "UMSDroid-docker/1.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         r_start, r_end, r_total = parse_content_range(resp)
         r_len = r_end - r_start + 1
@@ -208,7 +209,7 @@ def fetch_member(url: str, out_dir: str, m: dict) -> None:
             url,
             headers={
                 "Range": f"bytes={want_start}-{want_end}",
-                "User-Agent": "iDroid-docker/1.0",
+                "User-Agent": "UMSDroid-docker/1.0",
             },
         )
         t0 = time.monotonic()
@@ -270,8 +271,8 @@ def fetch_member(url: str, out_dir: str, m: dict) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Fetch iDroid IPSW firmware members via HTTP Range.")
-    ap.add_argument("--device", default="iPhone14,7", choices=sorted(DEVICES))
+    ap = argparse.ArgumentParser(description="Fetch UMSDroid IPSW firmware members via HTTP Range.")
+    ap.add_argument("--device", default="iPhone13,3", choices=sorted(DEVICES))
     ap.add_argument("--out", required=True, help="Destination directory for firmware files")
     args = ap.parse_args()
 

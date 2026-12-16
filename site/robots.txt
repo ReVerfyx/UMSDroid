@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://idroid.run/sitemap.xml
+Sitemap: https://reverfyx.github.io/UMSDroid/sitemap.xml

@@ -10,16 +10,16 @@ body:
       value: |
         **Before you report**
 
-        - Most stuck first boots are answered already: read the [known issues](https://github.com/tiann/iDroid/blob/main/KNOWN-ISSUES.md) first.
-        - Search [every issue, closed ones too](https://github.com/tiann/iDroid/issues?q=is%3Aissue). For the same problem, add your logs to the issue that is there.
-        - Questions, requests for a device and ideas go to [Discussions](https://github.com/tiann/iDroid/discussions).
+        - Most stuck first boots are answered already: read the [known issues](https://github.com/ReVerfyx/UMSDroid/blob/main/KNOWN-ISSUES.md) first.
+        - Search [every issue, closed ones too](https://github.com/ReVerfyx/UMSDroid/issues?q=is%3Aissue). For the same problem, add your logs to the issue that is there.
+        - Questions, requests for a device and ideas go to [Discussions](https://github.com/ReVerfyx/UMSDroid/discussions).
 
   - type: checkboxes
     id: checks
     attributes:
       label: Checks
       options:
-        - label: I use the [latest release](https://github.com/tiann/iDroid/releases/latest). Coming from v0.1, I uninstalled it and prepared the firmware again.
+        - label: I use the [latest release](https://github.com/ReVerfyx/UMSDroid/releases/latest). Coming from v0.1, I uninstalled it and prepared the firmware again.
           required: true
         - label: I read the known issues and searched the issues, closed ones too.
           required: true
