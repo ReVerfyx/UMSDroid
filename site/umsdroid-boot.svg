@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" width="400" height="400" role="img" aria-label="UMSDroid">
+<title>UMSDroid boot emblem</title>
+<desc>UMSDroid's own animated emblem: the white phone outline fades in, then the green U draws itself.</desc>
+<rect x="-200" y="-200" width="400" height="400" rx="44" fill="#000000"/>
+<rect x="-84" y="-142" width="168" height="184" rx="26" fill="none" stroke="#F5F5F7" stroke-width="12" opacity="0">
+  <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0s" fill="freeze"/>
+</rect>
+<path d="M-34,-96L-34,-48C-34,-10 34,-10 34,-48L34,-96" fill="none" stroke="#3DDC84" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+  <animate attributeName="stroke-dashoffset" from="100" to="0" dur="0.9s" begin="0.35s" fill="freeze"/>
+  <animate attributeName="stroke-opacity" values="1;0.55;1" dur="2.8s" begin="1.3s" repeatCount="indefinite"/>
+</path>
+</svg>

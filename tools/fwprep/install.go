@@ -20,14 +20,17 @@ import (
 // The IPSW and the members of it the app downloads, with their sizes unpacked: as in
 // FirmwareDownload.java, which changes with them (it has the device tree's packed size).
 const (
-	ipswSize       = 11435790353
-	systemImage    = "141-10327-223.dmg.aea"
-	systemSize     = 8388608000
-	cryptexImage   = "141-09773-235.dmg.aea"
-	cryptexSize    = 2415919104
-	deviceTree     = "DeviceTree.d27ap.im4p"
-	deviceTreeDir  = "Firmware/all_flash/" // in the IPSW; the download keeps the base name
-	deviceTreeSize = 51568
+	// iPhone 12 Pro, iOS 18.6.2 (22G100), from the IPSW's ZIP directory and BuildManifest.
+	ipswSize        = 9176453498
+	systemImage     = "043-18510-102.dmg.aea"
+	systemSize      = 6979321856
+	cryptexImage    = "043-18969-102.dmg.aea"
+	cryptexSize     = 1677721600
+	appCryptexImage = "043-18958-102.dmg"
+	appCryptexSize  = 16777216
+	deviceTree      = "DeviceTree.d53pap.im4p"
+	deviceTreeDir   = "Firmware/all_flash/" // in the IPSW; the download keeps the base name
+	deviceTreeSize  = 49795
 )
 
 // A device's firmware: its IPSW and the members of it install reads. A watch has no OS
@@ -38,20 +41,20 @@ type firmwareSet struct {
 	systemSize      uint64
 	cryptexImage    string // "" when the firmware has none
 	cryptexSize     uint64
-	appCryptexImage string // "" when the firmware has none (macOS Safari App cryptex)
+	appCryptexImage string // "" when the firmware has none (Safari's App cryptex)
 	appCryptexSize  uint64
 	deviceTree      string
 	deviceTreeSize  uint64
 }
 
 const (
-	phoneDevice = "iPhone14,7"
+	phoneDevice = "iPhone13,3"
 	macDevice   = "MacBookAir10,1"
 )
 
 // The firmwares install knows, by device. Device.java lists the same IPSW members.
 var firmwares = map[string]firmwareSet{
-	phoneDevice: {ipswSize, systemImage, systemSize, cryptexImage, cryptexSize, "", 0, deviceTree, deviceTreeSize},
+	phoneDevice: {ipswSize, systemImage, systemSize, cryptexImage, cryptexSize, appCryptexImage, appCryptexSize, deviceTree, deviceTreeSize},
 	"Watch7,1":  {5578255034, "141-08453-168.dmg.aea", 5033164800, "", 0, "", 0, "DeviceTree.n207sap.im4p", 39613},
 	// MacBook Air (M1): macOS 27.2.1 (26B131).
 	macDevice: {25595954706, "141-12228-174.dmg.aea", 11274289152, "141-12293-176.dmg.aea", 2415919104, "141-12233-179.dmg", 54525952, "DeviceTree.j313ap.im4p", 43208},
@@ -253,7 +256,10 @@ func install(args []string) error {
 			if err != nil {
 				return err
 			}
-			appCryptexRoot := filepath.Join(*root, "System/Volumes/Preboot/Cryptexes/App")
+			appCryptexRoot := filepath.Join(*root, "private/preboot/Cryptexes/App")
+			if *device == macDevice {
+				appCryptexRoot = filepath.Join(*root, "System/Volumes/Preboot/Cryptexes/App")
+			}
 			err = extract(im, "", appCryptexRoot, extractOptions{}, progressBytes)
 			im.Close()
 			if err != nil {

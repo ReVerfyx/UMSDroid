@@ -1,4 +1,4 @@
-// The phone in the hero: iDroid's boot animation (idroid-boot.svg, the one the app shows), then
+// The phone in the hero: UMSDroid's boot animation (umsdroid-boot.svg, the one the app shows), then
 // a small iOS 26 to play with: the lock screen, the Home Screen, sixteen apps, Control Center
 // and the frame's side buttons. Without this file the page shows the boot picture in the HTML.
 //
@@ -14,7 +14,7 @@
   if (!screen || !screen.animate || !window.PointerEvent) return;
   var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var replay = document.querySelector(".replay");
-  // idroid-boot.svg (tools/gen_logo.py) tells its story by 3.7 s and blinks at 3.95 s; after
+  // umsdroid-boot.svg (tools/gen_logo.py) tells its story by 3.7 s and blinks at 3.95 s; after
   // that the robot only waits, as the app's does for iOS, until the loop goes dark at 8.4 s.
   // The page plays up to END, at its own pace, by setting the SVG's clock each frame, and the
   // cover fades out with the robot on it.
@@ -29,28 +29,28 @@
               settings: "Settings", phone: "Phone", safari: "Safari", messages: "Messages", music: "Music",
               mail: "Mail", maps: "Maps", reminders: "Reminders", store: "App Store" },
       skip: "Tap to skip", open: "Swipe up to open", search: "Search", done: "Done", now: "now",
-      notice: ["iDroid", "iOS is up. Switch away and your Android is right there."],
-      event: ["Try iDroid", "All day"], noEvents: "No events", week: ["S", "M", "T", "W", "T", "F", "S"],
+      notice: ["UMSDroid", "iOS is up. Switch away and your Android is right there."],
+      event: ["Try UMSDroid", "All day"], noEvents: "No events", week: ["S", "M", "T", "W", "T", "F", "S"],
       focus: "Focus",
       set: { air: "Airplane Mode", wifi: "Wi-Fi", bt: "Bluetooth", cell: "Cellular", general: "General", display: "Display & Brightness", wall: "Wallpaper", battery: "Battery",
              about: "About", update: "Software Update", pct: "Battery Percentage", bright: "Brightness", rate: ["Refresh Rate", "Up to 120 Hz"],
-             rateFoot: "iDroid draws iOS with your phone's GPU, at your screen's refresh rate.",
-             info: [["Name", "iPhone"], ["iOS Version", "27.2.1"], ["Model Name", "iPhone 14"], ["Runs on", "Android, in iDroid"], ["Processor", "arm64, native"]],
+             rateFoot: "UMSDroid draws iOS with your phone's GPU, at your screen's refresh rate.",
+             info: [["Name", "iPhone"], ["iOS Version", "27.2.1"], ["Model Name", "iPhone 14"], ["Runs on", "Android, in UMSDroid"], ["Processor", "arm64, native"]],
              upToDate: "iOS is up to date" },
       wx: { place: "My Location", cond: "Partly Cloudy", hl: "H:24°  L:16°", now: "Now", hourly: "Hourly forecast", daily: "5-day forecast", today: "Today" },
-      note: "Things iDroid gets right\n\n• Opening it is opening an app\n• No flashing, no root, no unlocking\n• iOS code runs straight on the CPU\n• Up to 120 FPS on the phone's GPU\n• Switch away: Android is right there\n\n(Type here: it's a real text box.)",
+      note: "Things UMSDroid gets right\n\n• Opening it is opening an app\n• No flashing, no root, no unlocking\n• iOS code runs straight on the CPU\n• Up to 120 FPS on the phone's GPU\n• Switch away: Android is right there\n\n(Type here: it's a real text box.)",
       calling: "Calling…", photo: "PHOTO",
-      web: ["Open an app. You're in <em>iOS</em>.", "iDroid runs iOS on your Android phone, at native speed, without flashing.", "Will my phone run it?"],
+      web: ["Open an app. You're in <em>iOS</em>.", "UMSDroid runs iOS on your Android phone, at native speed, without flashing.", "Will my phone run it?"],
       who: "Alex", say: "iMessage",
       thread: [[0, "Wait, is that an iPhone?"], [1, "It's my Android phone. iOS runs in an app."], [0, "Did you have to flash it?"], [1, "No flashing, no root. Switch away and Android is right there."]],
       replies: ["😮", "No way.", "Send me the link!"],
       tracks: [["Green Apple", "The Androids"], ["Native Speed", "No Emulator"], ["120 Hz", "Frame Pacing"]],
       clockTabs: ["World Clock", "Alarms", "Stopwatch", "Timers"], photoTabs: ["Library", "Collections"],
-      inbox: "Inbox", mails: [["iDroid", "iOS is ready", "Setup finished. Open the app and you're in iOS: no flashing, no root, nothing changed on your Android.", "9:41 AM"],
+      inbox: "Inbox", mails: [["UMSDroid", "iOS is ready", "Setup finished. Open the app and you're in iOS: no flashing, no root, nothing changed on your Android.", "9:41 AM"],
                               ["Alex", "Is that an iPhone?", "Saw your phone on the train. It looked exactly like iOS, but you said it was your Android phone…", "Yesterday"],
                               ["Weekly Digest", "What runs natively", "iOS code runs straight on your phone's processor, the same kind an iPhone has. Only the kernel underneath is new.", "Monday"]],
       mapSearch: "Search Maps",
-      rem: ["Try iDroid", "Check if my phone can run it", "Free up space for the firmware", "Tell a friend"],
+      rem: ["Try UMSDroid", "Check if my phone can run it", "Free up space for the firmware", "Tell a friend"],
       store: { today: "Today", tag: "APP OF THE DAY", sub: "iOS, running natively on your Android phone", get: "Get", open: "Open", tabs: ["Today", "Games", "Apps", "Search"] }
     },
     zh: {
@@ -58,28 +58,28 @@
               settings: "设置", phone: "电话", safari: "Safari", messages: "信息", music: "音乐",
               mail: "邮件", maps: "地图", reminders: "提醒事项", store: "App Store" },
       skip: "轻点跳过", open: "上滑打开", search: "搜索", done: "完成", now: "现在",
-      notice: ["iDroid", "iOS 已启动。切出去，Android 就在那里。"],
-      event: ["试试 iDroid", "全天"], noEvents: "没有日程", week: ["日", "一", "二", "三", "四", "五", "六"],
+      notice: ["UMSDroid", "iOS 已启动。切出去，Android 就在那里。"],
+      event: ["试试 UMSDroid", "全天"], noEvents: "没有日程", week: ["日", "一", "二", "三", "四", "五", "六"],
       focus: "专注模式",
       set: { air: "飞行模式", wifi: "无线局域网", bt: "蓝牙", cell: "蜂窝网络", general: "通用", display: "显示与亮度", wall: "墙纸", battery: "电池",
              about: "关于本机", update: "软件更新", pct: "电池百分比", bright: "亮度", rate: ["刷新率", "最高 120 Hz"],
-             rateFoot: "iDroid 用手机的 GPU 绘制 iOS，跟随屏幕的刷新率。",
-             info: [["名称", "iPhone"], ["iOS 版本", "27.2.1"], ["型号名称", "iPhone 14"], ["运行于", "Android 上的 iDroid"], ["处理器", "arm64，原生运行"]],
+             rateFoot: "UMSDroid 用手机的 GPU 绘制 iOS，跟随屏幕的刷新率。",
+             info: [["名称", "iPhone"], ["iOS 版本", "27.2.1"], ["型号名称", "iPhone 14"], ["运行于", "Android 上的 UMSDroid"], ["处理器", "arm64，原生运行"]],
              upToDate: "iOS 已是最新版本" },
       wx: { place: "我的位置", cond: "局部多云", hl: "最高 24°  最低 16°", now: "现在", hourly: "每小时预报", daily: "5 天预报", today: "今天" },
-      note: "iDroid 做对了什么\n\n• 打开它，就是打开一个 App\n• 不刷机、不 root、不解锁\n• iOS 代码直接跑在处理器上\n• 手机 GPU 渲染，最高 120 FPS\n• 切出去，Android 就在那里\n\n（可以在这里打字，这是真的输入框。）",
+      note: "UMSDroid 做对了什么\n\n• 打开它，就是打开一个 App\n• 不刷机、不 root、不解锁\n• iOS 代码直接跑在处理器上\n• 手机 GPU 渲染，最高 120 FPS\n• 切出去，Android 就在那里\n\n（可以在这里打字，这是真的输入框。）",
       calling: "正在呼叫…", photo: "照片",
-      web: ["打开 App，<br>就是 <em>iOS</em>。", "iDroid 在你的 Android 手机上运行 iOS：原生速度，无需刷机。", "我的手机能跑吗？"],
+      web: ["打开 App，<br>就是 <em>iOS</em>。", "UMSDroid 在你的 Android 手机上运行 iOS：原生速度，无需刷机。", "我的手机能跑吗？"],
       who: "阿杰", say: "iMessage 信息",
       thread: [[0, "等等，这是 iPhone？"], [1, "是我的 Android 手机，iOS 跑在一个 App 里。"], [0, "要刷机吗？"], [1, "不刷机，不 root。切出去就回到 Android。"]],
       replies: ["😮", "真的假的", "链接发我！"],
       tracks: [["青苹果", "安卓机器人"], ["原生速度", "没有模拟器"], ["120 Hz", "帧率乐队"]],
       clockTabs: ["世界时钟", "闹钟", "秒表", "计时器"], photoTabs: ["图库", "精选集"],
-      inbox: "收件箱", mails: [["iDroid", "iOS 已就绪", "设置完成。打开 App 就是 iOS：不刷机、不 root，你的 Android 没有任何改动。", "上午 9:41"],
+      inbox: "收件箱", mails: [["UMSDroid", "iOS 已就绪", "设置完成。打开 App 就是 iOS：不刷机、不 root，你的 Android 没有任何改动。", "上午 9:41"],
                               ["阿杰", "那是 iPhone 吗？", "在地铁上看到你的手机，看起来就是 iOS，可你说那是你的 Android 手机……", "昨天"],
                               ["每周摘要", "什么在原生运行", "iOS 的代码直接跑在你手机的处理器上，和 iPhone 是同一类处理器。只有底下的内核是新写的。", "星期一"]],
       mapSearch: "搜索地图",
-      rem: ["试试 iDroid", "看看我的手机能不能跑", "给固件腾出空间", "告诉朋友"],
+      rem: ["试试 UMSDroid", "看看我的手机能不能跑", "给固件腾出空间", "告诉朋友"],
       store: { today: "Today", tag: "今日 App", sub: "在你的 Android 手机上原生运行 iOS", get: "获取", open: "打开", tabs: ["Today", "游戏", "App", "搜索"] }
     }
   };
@@ -314,7 +314,7 @@
       '<div class="dock gl">' + DOCK.map(icon).join("") + '</div><button class="done gl" type="button">' + T.done + "</button></div>" +
       '<div class="win" hidden></div>' +
       '<div class="lock"><p class="lk-date"></p><p class="lk-time"></p>' +
-      '<div class="lk-note gl"><img src="idroid-logo.svg" alt=""><div><b>' + T.notice[0] + "</b><span>" + T.notice[1] + "</span></div><em>" + T.now + "</em></div>" +
+      '<div class="lk-note gl"><img src="umsdroid-logo.svg" alt=""><div><b>' + T.notice[0] + "</b><span>" + T.notice[1] + "</span></div><em>" + T.now + "</em></div>" +
       '<div class="lk-foot"><button class="lk-btn gl" type="button" data-k="torch" aria-label="Flashlight">' + ic("torch") + '</button><span class="lk-hint">' + T.open +
       '</span><button class="lk-btn gl" type="button" data-app="camera" aria-label="' + T.apps.camera + '">' + ic("camera") + "</button></div></div>" +
       '<div class="cc" hidden><div class="ccg">' +
@@ -360,7 +360,7 @@
     os.querySelectorAll(".art").forEach(function (e) { e.classList.toggle("pause", !st.play); e.style.backgroundImage = art(st.track); });
     ink(); progress();
   }
-  function art(i) { return ['url("idroid-logo.svg")', "linear-gradient(135deg,#0A84FF,#5E5CE6 60%,#BF5AF2)", "linear-gradient(135deg,#FF9F0A,#FF375F)"][i]; }
+  function art(i) { return ['url("umsdroid-logo.svg")', "linear-gradient(135deg,#0A84FF,#5E5CE6 60%,#BF5AF2)", "linear-gradient(135deg,#FF9F0A,#FF375F)"][i]; }
   function progress() {
     var n = LENGTHS[st.track];
     os.querySelectorAll(".mprog i").forEach(function (e) { e.style.width = st.pos / n * 100 + "%"; });
@@ -422,7 +422,7 @@
   var SP = {
     general: function (bd) { bd.innerHTML = grp([cell(T.set.about, "", { go: "about" }), cell(T.set.update, "", { go: "update" })]); },
     about: function (bd) { bd.innerHTML = grp(T.set.info.map(function (r) { return cell(r[0], "<em>" + esc(r[1]) + "</em>"); })); },
-    update: function (bd) { bd.innerHTML = '<div class="upd"><img src="idroid-logo.svg" alt=""><b>iOS 27.2.1</b><span>' + T.set.upToDate + "</span></div>"; },
+    update: function (bd) { bd.innerHTML = '<div class="upd"><img src="umsdroid-logo.svg" alt=""><b>iOS 27.2.1</b><span>' + T.set.upToDate + "</span></div>"; },
     display: function (bd) {
       bd.innerHTML = grp(["<li>" + ic("bright", "chev") + '<input class="rng" type="range" min="0" max="100" aria-label="' + T.set.bright + '">' + ic("bright", "chev") + "</li>"]) +
         grp([cell(T.set.rate[0], "<em>" + T.set.rate[1] + "</em>")], T.set.rateFoot);
@@ -491,7 +491,7 @@
       pick(today);
     },
     photos: function (bd) {
-      var all = st.shots.concat(['url("idroid-logo.svg")', 'url("idroid-boot.svg")'], TILES, TILES.slice().reverse());
+      var all = st.shots.concat(['url("umsdroid-logo.svg")', 'url("umsdroid-boot.svg")'], TILES, TILES.slice().reverse());
       bd.innerHTML = '<h3 class="lt">' + T.apps.photos + '</h3><div class="tiles">' + all.map(function (t) { return '<button type="button" style=\'background-image:' + t + "'></button>"; }).join("") + "</div>";
       bd.parentNode.insertAdjacentHTML("beforeend", '<div class="seg gl lite">' + T.photoTabs.map(function (n, i) { return '<button type="button"' + (i ? "" : ' class="on"') + ">" + n + "</button>"; }).join("") + "</div>");
       var view = h("div", "view", "<i></i>"); view.hidden = true; bd.parentNode.appendChild(view);
@@ -542,7 +542,7 @@
       };
     },
     safari: function (bd) {
-      bd.innerHTML = '<div class="site"><img src="idroid-logo.svg" alt=""><h4>' + T.web[0] + "</h4><p>" + T.web[1] + '</p><a href="#requirements">' + T.web[2] + " →</a></div>";
+      bd.innerHTML = '<div class="site"><img src="umsdroid-logo.svg" alt=""><h4>' + T.web[0] + "</h4><p>" + T.web[1] + '</p><a href="#requirements">' + T.web[2] + " →</a></div>";
       bd.parentNode.insertAdjacentHTML("beforeend", '<div class="sbar"><button class="gl" type="button" aria-label="Back">' + ic("back") + '</button><span class="url gl">' + ic("lock") + 'idroid.run</span><button class="gl" type="button" aria-label="More">' + ic("more") + "</button></div>");
     },
     messages: function (bd) {
@@ -602,8 +602,8 @@
     store: function (bd) {
       var S = T.store, d = new Date();
       bd.innerHTML = '<p class="dt">' + d.toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" }) + '</p><h3 class="lt">' + S.today + "</h3>" +
-        '<div class="aod"><div class="aod-art"><img src="idroid-logo.svg" alt=""><p>' + S.tag + "</p><h4>iDroid</h4></div>" +
-        '<div class="aod-row"><img src="idroid-logo.svg" alt=""><div><b>iDroid</b><span>' + S.sub + '</span></div><button class="get" type="button"></button></div></div>';
+        '<div class="aod"><div class="aod-art"><img src="umsdroid-logo.svg" alt=""><p>' + S.tag + "</p><h4>UMSDroid</h4></div>" +
+        '<div class="aod-row"><img src="umsdroid-logo.svg" alt=""><div><b>UMSDroid</b><span>' + S.sub + '</span></div><button class="get" type="button"></button></div></div>';
       bd.parentNode.insertAdjacentHTML("beforeend", tabs(S.tabs, ["today", "games", "stack", "search"]));
       var get = bd.querySelector(".get");
       function draw() { get.className = "get" + (st.got === 1 ? " busy" : ""); get.innerHTML = st.got === 1 ? "<i></i>" : st.got ? S.open : S.get; }
@@ -770,7 +770,7 @@
 
   // ---------- boot ----------
   var svgText = null, run = 0;
-  var svgReady = window.fetch ? fetch("idroid-boot.svg").then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }) : Promise.resolve(null);
+  var svgReady = window.fetch ? fetch("umsdroid-boot.svg").then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }) : Promise.resolve(null);
   svgReady.then(function (t) { svgText = t; });
   function boot() {
     var mine = ++run;
@@ -796,7 +796,7 @@
         })();
       } else {
         // Without an inline SVG the picture runs at its own pace; it is cut off at BOOT.
-        if (!s) artEl.innerHTML = '<img src="idroid-boot.svg?' + mine + '" alt="">';
+        if (!s) artEl.innerHTML = '<img src="umsdroid-boot.svg?' + mine + '" alt="">';
         setTimeout(function () { ready(mine, true); }, BOOT);
       }
     });

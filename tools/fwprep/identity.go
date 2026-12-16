@@ -16,7 +16,7 @@ import (
 // and the panel. A phone's root has no such file, and ikernel answers as it always has.
 const identityFile = "identity"
 
-const phoneModel = "iPhone14,7"
+const phoneModel = "iPhone13,3"
 
 // The built-in panels, in pixels and pixels an inch, by model (Apple's published sizes).
 var panels = map[string][3]int{
@@ -26,6 +26,9 @@ var panels = map[string][3]int{
 	"MacBookAir10,1": {2560, 1600, 227}, // MacBook Air 13" M1
 	// iPad mini (6th generation)
 	"iPad14,1": {1488, 2266, 326}, "iPad14,2": {1488, 2266, 326},
+	// iPhone 12 Pro (and the rest of the 12 family share the panel)
+	"iPhone13,2": {1170, 2532, 460}, "iPhone13,3": {1170, 2532, 460},
+	"iPhone13,4": {1284, 2778, 458},
 }
 
 // writeIdentity writes or removes the identity beside the registry in dir, which is
@@ -58,7 +61,8 @@ func writeIdentity(dir string, dt *dtNode) error {
 	root := filepath.Join(dir, "../../../..")
 	if b, err := os.ReadFile(filepath.Join(root, "System/Library/CoreServices/SystemVersion.plist")); err == nil {
 		if _, err := plist.Unmarshal(b, &sv); err == nil {
-			lines = append(lines, "os_version="+sv.ProductVersion, "os_build="+sv.ProductBuildVersion)
+			lines = append(lines, "os_version="+sv.ProductVersion, "os_build="+sv.ProductBuildVersion,
+				"os_release="+osRelease(sv.ProductBuildVersion))
 		}
 	}
 	if p, ok := panels[model]; ok {
@@ -66,4 +70,13 @@ func writeIdentity(dir string, dt *dtNode) error {
 			fmt.Sprintf("panel_ppi=%d", p[2]))
 	}
 	return writeFileAtomic(path, []byte(strings.Join(lines, "\n")+"\n"))
+}
+
+// osRelease is the Darwin release for the builds this tree knows. 22G100 (iOS 18.6.2) was
+// read from kernelcache.release.iphone13: Darwin 24.6.0. The 27.2.x builds keep 27.2.0.
+func osRelease(build string) string {
+	if build == "22G100" {
+		return "24.6.0"
+	}
+	return "27.2.0"
 }

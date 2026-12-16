@@ -1,5 +1,10 @@
 # The iDroid name and picture
 
+This repository is **UMSDroid**, a changed version of iDroid. Per the terms below it uses
+its own name, app package `dev.reverfyx.umsdroid`, and its own icon and boot picture
+(`assets/umsdroid-*.svg`, `site/umsdroid-*.svg`). The iDroid terms below are kept to credit
+the upstream project and are not a claim over the UMSDroid name or artwork.
+
 iDroid's code is free software under the GNU GPL, version 3 or later ([LICENSE](LICENSE)).
 The GPL is a copyright license: it lets anyone use, change and pass on the code. It gives
 no right to the project's name and picture. As section 7(e) of the GPL allows, this is an
@@ -8,7 +13,7 @@ law to the name "iDroid" or to the project's picture**.
 
 The picture is the Android robot with an apple on its belly: the app's launcher icon,
 its boot picture and animation, and the website's logo (`tools/gen_logo.py` and what it
-writes, `app/src/dev/idroid/panel/BootAnimation.java`). The Android robot on its own is
+writes, `app/src/dev/reverfyx/umsdroid/BootAnimation.java`). The Android robot on its own is
 Google's, shared under the
 [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/);
 anyone may use the robot under that license. What is reserved is the picture as a whole,
@@ -41,7 +46,7 @@ Change, before you publish anything built from changed code:
 | --- | --- |
 | the app's name | `android:label` in `app/AndroidManifest.xml`, the strings that name the app in `app/res/values*/strings.xml` |
 | the package name | `package` in `app/AndroidManifest.xml`, and the Java package `dev.idroid.panel` |
-| the icon and the boot picture | `tools/gen_logo.py` and what it writes (`app/res/drawable/ic_launcher_*.xml`, `assets/idroid-*.svg`), `BootAnimation.java` |
+| the icon and the boot picture | `tools/gen_logo.py` and what it writes (`app/res/drawable/ic_launcher_*.xml`, `assets/umsdroid-*.svg`), `BootAnimation.java` |
 
 Questions about using the name or the picture: open an issue.
 

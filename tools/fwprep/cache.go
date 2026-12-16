@@ -662,8 +662,10 @@ var macCodePatches = []codePatch{
 	{addr: 0x181E8C00C, expect: []uint32{0x39556108}, words: []uint32{0x52800008}},
 }
 
-// The patches of the caches that have their own, by the UUID in the main file's header;
-// every other cache gets codePatches, which fail on a cache they were not made for.
+// The patches of the caches that have their own, by the UUID in the main file's header.
+// A cache whose UUID is not known gets no code patches at all: codePatches are keyed to
+// exact instructions and addresses of the 27.2.1 builds and would refuse another build.
+// It is still rebased and rewritten (the CPU feature work); only the GPU host is supported.
 var patchesByCache = map[string][]codePatch{
 	"5d2c3c24243038ad87c8de1e45cab89c": watchCodePatches,
 	"c208f2eb29b03d9eba5645fd90e37b16": macCodePatches,
@@ -677,12 +679,7 @@ var restoreForGPUByCache = map[string]bool{
 
 // selectCodePatches chooses the patches for the cache in dir, for the calls that follow.
 func selectCodePatches(dir string) {
-	activePatches = nil // those for the iPhone's cache alone only once it is known to be that
-	for _, p := range codePatches {
-		if !p.phone {
-			activePatches = append(activePatches, p)
-		}
-	}
+	activePatches = nil // nothing is patched until the cache is known
 	replaced.Lock()
 	replaced.uuid, replaced.words = "", map[uint64]uint32{}
 	replaced.Unlock()
@@ -700,7 +697,7 @@ func selectCodePatches(dir string) {
 		activePatches = codePatches
 	} else if id == padCacheUUID {
 		for _, p := range codePatches {
-			if p.phone && p.alsoPad {
+			if !p.phone || p.alsoPad {
 				activePatches = append(activePatches, p)
 			}
 		}
@@ -713,6 +710,8 @@ func selectCodePatches(dir string) {
 			replaced.words = map[uint64]uint32{}
 			replaced.Unlock()
 		}
+	} else if activePatches == nil && id != "" {
+		fmt.Fprintf(os.Stderr, "fwprep: cache %s: no code patches known for this build; preparing without them (GPU host only)\n", id)
 	}
 }
 

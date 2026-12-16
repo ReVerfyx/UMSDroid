@@ -521,9 +521,9 @@ func TestPhonePatchesAreTheIPhonesAlone(t *testing.T) {
 		want int
 	}{
 		{"iPhone", header(phoneCacheUUID), 2},
-		{"another", header(strings.Repeat("ab", 16)), 1},
-		{"truncated", header(phoneCacheUUID)[:0x60], 1},
-		{"missing", nil, 1},
+		{"another", header(strings.Repeat("ab", 16)), 0},
+		{"truncated", header(phoneCacheUUID)[:0x60], 0},
+		{"missing", nil, 0},
 	} {
 		dir := t.TempDir()
 		if c.main != nil {
@@ -532,7 +532,7 @@ func TestPhonePatchesAreTheIPhonesAlone(t *testing.T) {
 			}
 		}
 		selectCodePatches(dir)
-		if len(activePatches) != c.want || activePatches[0].addr != 0x1000 {
+		if len(activePatches) != c.want || (c.want > 0 && activePatches[0].addr != 0x1000) {
 			t.Errorf("%s: patches %v, want %d", c.name, activePatches, c.want)
 		}
 	}
@@ -627,7 +627,7 @@ func TestPhoneAndPadDisplayPatches(t *testing.T) {
 			t.Fatal(err)
 		}
 		selectCodePatches(dir)
-		if found := slices.ContainsFunc(activePatches, func(p codePatch) bool { return p.addr == 0x1A88B49DC }); found != (uuid != unknown) {
+		if found := slices.ContainsFunc(activePatches, func(p codePatch) bool { return p.addr == 0x1A88B49DC }); found != (uuid == phoneCacheUUID || uuid == padCacheUUID) {
 			t.Errorf("cache %s selected snapshot gamut patch: %t", uuid, found)
 		}
 		for _, addr := range []uint64{0x18BFF7CAC, 0x18C07A738, 0x227045778, 0x2270457B8, 0x1C5B15168} {

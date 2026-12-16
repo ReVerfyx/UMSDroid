@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package dev.idroid.panel;
+package dev.reverfyx.umsdroid;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -52,6 +52,20 @@ public class GpuDriverTest {
         checkAttempt(adapted.get(2), Gpu.Driver.SYSTEM, true, false, Gpu.Probe.SERVICES);
         checkAttempt(Gpu.attempts(Device.MAC, system, true, false).get(1),
                 Gpu.Driver.SYSTEM, true, true, Gpu.Probe.YES);
+        // Unisoc (Realme C71, T7250): PanVK takes the small floor first, without the CPU attempts.
+        if (!Gpu.isUnisocSoc("Unisoc", "T7250")
+                || !Gpu.isUnisocSoc("Spreadtrum", "SC9863A")
+                || !Gpu.isUnisocSoc(null, "T7250")
+                || Gpu.isUnisocSoc("Qualcomm", "SM6475")
+                || Gpu.isUnisocSoc(null, null)) throw new AssertionError("Unisoc SoC detection");
+        List<Gpu.Attempt> unisoc = Gpu.attempts(Device.PHONE, bundled, true, false, false, true);
+        if (unisoc.size() != 4) throw new AssertionError("Unisoc attempts: " + unisoc.size());
+        checkAttempt(unisoc.get(0), Gpu.Driver.TURNIP, false, false, Gpu.Probe.YES);
+        checkAttempt(unisoc.get(1), Gpu.Driver.SYSTEM, false, false, Gpu.Probe.YES);
+        checkAttempt(unisoc.get(2), Gpu.Driver.PANVK, true, false, Gpu.Probe.EXPERIMENTAL);
+        checkAttempt(unisoc.get(3), Gpu.Driver.SYSTEM, true, true, Gpu.Probe.APPS);
+        checkAttempt(Gpu.attempts(Device.PAD, bundled, true, false, true, true).get(2),
+                Gpu.Driver.PANVK, false, false, Gpu.Probe.EXPERIMENTAL);
     }
 
     public static void main(String[] args) throws Exception {
@@ -66,17 +80,17 @@ public class GpuDriverTest {
         File isp = new File(home, "root/System/Library/MediaCapture/ISP.mediacapture");
         try {
             List<String> expected = new java.util.ArrayList<>(Arrays.asList(
-                    "--gpu", "@dev.idroid.panel.gpu", "--gpu-only", "MercuryPosterExtension",
+                    "--gpu", "@dev.reverfyx.umsdroid.gpu", "--gpu-only", "MercuryPosterExtension",
                     "--gpu-only", "CollectionsPoster"));
             if (!Gpu.serviceOptions(home, true, true).equals(expected)) throw new AssertionError("no ISP");
-            List<String> noCapture = Arrays.asList("--gpu", "@dev.idroid.panel.gpu",
+            List<String> noCapture = Arrays.asList("--gpu", "@dev.reverfyx.umsdroid.gpu",
                     "--gpu-not", "cameracaptured");
             if (!Gpu.serviceOptions(home, false, true).equals(noCapture)) throw new AssertionError("no ISP, full");
             Files.createDirectories(isp.getParentFile().toPath());
             Files.createFile(isp.toPath());
             if (!Gpu.serviceOptions(home, true, false).equals(expected)) throw new AssertionError("off, restricted");
             if (!Gpu.serviceOptions(home, false, false).equals(noCapture)) throw new AssertionError("off, full");
-            if (!Gpu.serviceOptions(home, false, true).equals(Arrays.asList("--gpu", "@dev.idroid.panel.gpu")))
+            if (!Gpu.serviceOptions(home, false, true).equals(Arrays.asList("--gpu", "@dev.reverfyx.umsdroid.gpu")))
                 throw new AssertionError("on again, full");
             expected.addAll(Arrays.asList("--gpu-only", "cameracaptured"));
             if (!Gpu.serviceOptions(home, true, true).equals(expected)) throw new AssertionError("ISP preview");

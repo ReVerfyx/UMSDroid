@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" width="400" height="400" role="img" aria-label="UMSDroid">
+<title>UMSDroid</title>
+<desc>UMSDroid's own emblem: a white phone outline with a green U.</desc>
+<rect x="-200" y="-200" width="400" height="400" rx="44" fill="#000000"/>
+<rect x="-84" y="-142" width="168" height="184" rx="26" fill="none" stroke="#F5F5F7" stroke-width="12"/>
+<path d="M-34,-96L-34,-48C-34,-10 34,-10 34,-48L34,-96" fill="none" stroke="#3DDC84" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

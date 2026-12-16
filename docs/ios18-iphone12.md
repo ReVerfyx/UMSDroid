@@ -1,0 +1,45 @@
+# iOS 18.6.2 on iPhone 12 Pro (fork profile)
+
+This fork's phone profile is the iPhone 12 Pro, iOS 18.6.2 (22G100), `iPhone13,3`, board/target
+`D53pAP` / `D53p`. The kernel-side default identity (`kernel/identity.h`, `tools/fwprep`) and
+`Device.PHONE` use these values.
+
+## Measured from Apple's firmware
+
+The following values were read from Apple's update metadata and the downloaded files, not
+invented:
+
+- IPSW URL: `https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-21198/CFC46EB2-5D2B-40B2-8BF4-18F5A2872E3C/iPhone13,2,iPhone13,3_18.6.2_22G100_Restore.ipsw`
+  (`9,176,453,498` bytes).
+- `Firmware/all_flash/DeviceTree.d53pap.im4p`: ZIP compressed `49,808` bytes, inflated `49,795`
+  bytes; contains `model=iPhone13,3`, `target-type=D53p`, `compatible=D53pAP\0iPhone13,3\0AppleARM`.
+- System volume `043-18510-102.dmg.aea`: stored (uncompressed), `6,979,321,856` bytes.
+- `Cryptex1,SystemOS` `043-18969-102.dmg.aea`: stored, `1,677,721,600` bytes.
+- `Cryptex1,AppOS` `043-18958-102.dmg`: deflate, compressed `8,216,807` bytes, inflated
+  `16,777,216` bytes; extracted contents are Safari/WebKit support files
+  (`usr/libexec/Safari*`, `AuthenticationServicesAgent`, `System/Library/CoreServices/SafariSupport.bundle`).
+  `fwprep` installs it to `private/preboot/Cryptexes/App` on the phone (macOS keeps its
+  `System/Volumes/Preboot/Cryptexes/App` path); `Device.PHONE` lists it among the downloaded members.
+- `kernelcache.release.iphone13`: `Darwin Kernel Version 24.6.0: Tue Jul 15 21:52:37 PDT 2025;
+  root:xnu-11417.140.69~16/RELEASE_ARM64_T8101`; `kern.osrelease` is `24.6.0`.
+
+## What still needs to be measured
+
+- The shared-cache UUID for 22G100 and any version-specific `codePatches` addresses. For an
+  unknown UUID, `tools/fwprep/cache.go` now prepares the cache without patching it and leaves
+  CPU compositing unsupported; the GPU host path is the supported one.
+- How the 18.6.2 root image exposes `System/Cryptexes/App` (symlink or mount point) and whether
+  `kernel/bsd_fs.cpp`'s mount table needs an App cryptex entry. `fwprep` extracts the tree, but
+  the guest has not been booted to confirm Safari sees it or that launchd mounts it.
+- Kernel services that still carry iOS 27.2.1 assumptions (including sysctl/iokit constants
+  documented as 27.2.1 in `kernel/` and `tools/fwprep/`) and the camera D27 profile paths.
+- Real-device behaviour on the Realme C71 (Unisoc T7250, Mali-G57 MP1): PanVK selection,
+  `M2V_SMALL_FLOOR=1`, 60 Hz cap, and the default 2× phone display scale are implemented as
+  code paths but have not been run on hardware in this environment.
+
+## Realme C71 optimizations
+
+- `Gpu.java`: Unisoc/Spreadtrum SoC detection (`Build.SOC_MANUFACTURER` / `Build.SOC_MODEL`,
+  API 31+; T7250), PanVK first in `AUTO` driver selection, small-floor attempt for PanVK, and
+  60 Hz refresh cap through the existing small-floor options.
+- `PhoneDisplay` default scale: 2 on Unisoc low-end devices (`780×1688` at 390 pt), 3 elsewhere.

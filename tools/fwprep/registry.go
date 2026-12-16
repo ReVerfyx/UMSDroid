@@ -529,7 +529,7 @@ func buildRegistry(dt *dtNode, camera bool) *regNode {
 	}
 	// The platform expert is named after the board and carries the device tree root's model
 	// and compatible; a tree without them is taken for the phone's.
-	model, compatible, board := []byte("iPhone14,7\x00"), []byte("D27AP\x00iPhone14,7\x00AppleARM\x00"), "D27AP"
+	model, compatible, board := []byte("iPhone13,3\x00"), []byte("D53pAP\x00iPhone13,3\x00AppleARM\x00"), "D53pAP"
 	if m, ok := dt.prop("model"); ok && len(m) > 1 {
 		model = m
 	}
@@ -544,7 +544,7 @@ func buildRegistry(dt *dtNode, camera bool) *regNode {
 			{"IOPolledInterface", vStr("")}},
 		children: services}
 	return &regNode{name: "Root", class: "IORegistryEntry", chain: []string{"IORegistryEntry", "OSObject"}, planes: 3,
-		id: 0x100000100 - 1, props: vDict{{"IOKitBuildVersion", vStr("Darwin Kernel Version 27.2.0")},
+		id: 0x100000100 - 1, props: vDict{{"IOKitBuildVersion", vStr("Darwin Kernel Version 24.6.0")},
 			{"OSKernelCPUType", vU32(0x0100000C)}, {"OSKernelCPUSubtype", vU32(2)},
 			{"IORegistryPlanes", vDict{{"IOService", vStr("IOService")}, {"IODeviceTree", vStr("IODeviceTree")}}}},
 		children: []*regNode{platform, tree}}

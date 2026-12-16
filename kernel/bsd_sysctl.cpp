@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// sysctl: the values an iPhone 14 (iPhone14,7, D27AP, A15) on iOS 27.2.1 (24B156) reports,
-// with host counts for CPUs and memory, and the device and system of the root (identity.h).
+// sysctl: the values an iPhone 12 Pro (iPhone13,3, D53pAP, A14) on iOS 18.6.2 (22G100, Darwin
+// 24.6.0) reports, with host counts for CPUs and memory, and the device and system of the
+// root (identity.h). The retained macOS profile still reports its 27.2.x values.
 #include <sys/sysinfo.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -73,7 +74,7 @@ const timeval32x kZeroTimeval{};
 
 const Entry kEntries[] = {
     {"kern.ostype", {1, 1}, [] { return str("Darwin"); }},
-    {"kern.osrelease", {1, 2}, [] { return str("27.2.0"); }},
+    {"kern.osrelease", {1, 2}, [] { return str(loader::is_macos() ? "27.2.0" : identity::get().os_release); }},
     {"kern.osrevision", {1, 3}, [] { return i32(199506); }},
     {"kern.version", {1, 4}, [] { return str(loader::is_macos()
         ? "Darwin Kernel Version 27.2.0: Tue Oct 13 21:26:30 PDT 2026; root:xnu-13432.42.3~28/RELEASE_ARM64_T8103"
