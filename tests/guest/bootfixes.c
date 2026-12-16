@@ -703,8 +703,8 @@ int main(void) {
   //     register-return pipe2 ABI, and EINVAL validation. Both entry points are looked
   //     up at run time: iOS 18's libSystem does not export the Darwin 27 wrappers.
   {
-    int (*pipe2)(int[2], int) = reinterpret_cast<int (*)(int[2], int)>(dlsym(RTLD_DEFAULT, "pipe2"));
-    int (*dup3)(int, int, int) = reinterpret_cast<int (*)(int, int, int)>(dlsym(RTLD_DEFAULT, "dup3"));
+    int (*pipe2)(int[2], int) = (int (*)(int[2], int))dlsym(RTLD_DEFAULT, "pipe2");
+    int (*dup3)(int, int, int) = (int (*)(int, int, int))dlsym(RTLD_DEFAULT, "dup3");
     if (!pipe2 || !dup3) {
       printf("pipe2+dup3: skipped (not in this iOS)\n");
     } else {
