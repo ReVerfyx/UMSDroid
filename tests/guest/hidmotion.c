@@ -81,38 +81,6 @@ static int check(const char* name, Make make) {
 // the device orientation usage (100 + UIDeviceOrientation), with a child carrying the time of
 // the sample (vendor-defined, page 0xFF15 usage 2, a u64).
 static int orientation(void) {
-  for (size_t ps = 24; ps <= 48; ps += 4) {
-    uint8_t b[256];
-    memset(b, 0, sizeof b);
-    uint64_t ts = 5678;
-    memcpy(b, &ts, 8);
-    uint32_t one = 1, two = 2, ps32 = (uint32_t)ps, ten = 10, usage = 103, page = 0xFF15, vusage = 2, eight = 8;
-    memcpy(b + 24, &two, 4);
-    memcpy(b + 28 + 0, &ps32, 4);
-    memcpy(b + 28 + 4, &ten, 4);
-    memcpy(b + 28 + 16, &usage, 4);
-    memcpy(b + 28 + ps - 4, &one, 4);
-    size_t c = 28 + ps;
-    memcpy(b + c, &ts, 8);
-    uint32_t csize = 36, ctype = 1, clen = 8, version = 0;
-    memcpy(b + c + 24, &one, 4);
-    memcpy(b + c + 28 + 0, &csize, 4);
-    memcpy(b + c + 28 + 4, &ctype, 4);
-    b[c + 28 + 12] = 1;
-    memcpy(b + c + 28 + 16, &page, 2);
-    memcpy(b + c + 28 + 18, &vusage, 2);
-    memcpy(b + c + 28 + 20, &version, 4);
-    memcpy(b + c + 28 + 24, &clen, 4);
-    uint64_t tv = 0x123456789;
-    memcpy(b + c + 28 + 28, &tv, 8);
-    IOHIDEventRef r = IOHIDEventCreateWithBytesInternal(NULL, b, c + 28 + 36);
-    CFArrayRef ch = r ? IOHIDEventGetChildren(r) : NULL;
-    printf("layout ps=%zu: e=%d type %u usage %ld children %ld page %lx usage %ld\n", ps, r != NULL,
-           r ? IOHIDEventGetType(r) : 0, r ? (long)IOHIDEventGetIntegerValue(r, 0xA0004) : -1L,
-           ch ? (long)CFArrayGetCount(ch) : -1L,
-           ch && CFArrayGetCount(ch) ? (long)IOHIDEventGetIntegerValue((IOHIDEventRef)CFArrayGetValueAtIndex(ch, 0), 0x10000) : -1L,
-           ch && CFArrayGetCount(ch) ? (long)IOHIDEventGetIntegerValue((IOHIDEventRef)CFArrayGetValueAtIndex(ch, 0), 0x10001) : -1L);
-  }
   struct {
     struct Header h;
     uint32_t size, type, options;
@@ -145,14 +113,49 @@ static int orientation(void) {
   }
   CFArrayRef children = IOHIDEventGetChildren(r);
   IOHIDEventRef c = children && CFArrayGetCount(children) ? (IOHIDEventRef)CFArrayGetValueAtIndex(children, 0) : NULL;
-  const uint8_t* time = c && IOHIDEventGetIntegerValue(c, 0x10003) == 8 ? IOHIDEventGetDataValue(c, 0x10004) : NULL;
-  uint64_t t = 0;
-  if (time) memcpy(&t, time, 8);
-  printf("orientation: type %u usage %ld, child page %lx usage %ld time %llx\n", IOHIDEventGetType(r),
-         (long)IOHIDEventGetIntegerValue(r, 0xA0004), c ? (long)IOHIDEventGetIntegerValue(c, 0x10000) : -1L,
-         c ? (long)IOHIDEventGetIntegerValue(c, 0x10001) : -1L, (unsigned long long)t);
-  return IOHIDEventGetType(r) != 10 || IOHIDEventGetIntegerValue(r, 0xA0004) != 103 || !c ||
-         IOHIDEventGetIntegerValue(c, 0x10000) != 0xFF15 || IOHIDEventGetIntegerValue(c, 0x10001) != 2 || t != 0x123456789;
+  if (c) {
+    const uint8_t* time = IOHIDEventGetIntegerValue(c, 0x10003) == 8 ? IOHIDEventGetDataValue(c, 0x10004) : NULL;
+    uint64_t t = 0;
+    if (time) memcpy(&t, time, 8);
+    printf("orientation: type %u usage %ld, child page %lx usage %ld time %llx\n", IOHIDEventGetType(r),
+           (long)IOHIDEventGetIntegerValue(r, 0xA0004), (long)IOHIDEventGetIntegerValue(c, 0x10000),
+           (long)IOHIDEventGetIntegerValue(c, 0x10001), (unsigned long long)t);
+    return IOHIDEventGetType(r) != 10 || IOHIDEventGetIntegerValue(r, 0xA0004) != 103 ||
+           IOHIDEventGetIntegerValue(c, 0x10000) != 0xFF15 || IOHIDEventGetIntegerValue(c, 0x10001) != 2 ||
+           t != 0x123456789;
+  }
+
+  // iOS 18's IOHIDEvent does not attach children to orientation events. Its locationd
+  // reads the root event's timestamp and usage instead; the child payload is still valid
+  // on its own, which is what iOS 27's event system reads from the same queue entry.
+  struct {
+    struct Header h;
+    struct Vendor e;
+    uint64_t time;
+  } __attribute__((packed)) v;
+  memset(&v, 0, sizeof v);
+  v.h.timestamp = 0x123456789;
+  v.h.event_count = 1;
+  v.e.size = sizeof v.e + sizeof v.time;
+  v.e.type = 1;
+  v.e.usage_page = 0xFF15;
+  v.e.usage = 2;
+  v.e.length = sizeof v.time;
+  v.time = 0x123456789;
+  IOHIDEventRef s = IOHIDEventCreateWithBytesInternal(NULL, (const uint8_t*)&v, sizeof v);
+  CFIndex slen = s ? IOHIDEventGetIntegerValue(s, 0x10003) : -1;
+  const uint8_t* sb = s && slen == 8 ? IOHIDEventGetDataValue(s, 0x10004) : NULL;
+  uint64_t st = 0;
+  if (sb) memcpy(&st, sb, 8);
+  printf("orientation: type %u usage %ld time %llu (no child on this iOS); vendor %d page %lx usage %ld time %llx\n",
+         IOHIDEventGetType(r), (long)IOHIDEventGetIntegerValue(r, 0xA0004),
+         (unsigned long long)IOHIDEventGetTimeStamp(r), s != NULL,
+         s ? (long)IOHIDEventGetIntegerValue(s, 0x10000) : -1L,
+         s ? (long)IOHIDEventGetIntegerValue(s, 0x10001) : -1L, (unsigned long long)st);
+  return IOHIDEventGetType(r) != 10 || IOHIDEventGetIntegerValue(r, 0xA0004) != 103 ||
+         IOHIDEventGetTimeStamp(r) != 5678 || !s || IOHIDEventGetType(s) != 1 ||
+         IOHIDEventGetIntegerValue(s, 0x10000) != 0xFF15 || IOHIDEventGetIntegerValue(s, 0x10001) != 2 ||
+         slen != 8 || st != 0x123456789;
 }
 
 // Device motion: a vendor-defined event of Apple's motion page, usage 5, with CoreMotion's

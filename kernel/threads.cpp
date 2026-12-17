@@ -314,7 +314,7 @@ void start_worker(const Request& rq) {
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-  pthread_attr_setstacksize(&attr, 64 * 1024);
+  pthread_attr_setstacksize(&attr, 512 * 1024);
   pthread_t t;
   if (create_host_thread(&t, &attr, host_thread_main, s) != 0) logf("ikernel: workqueue: thread failed");
   pthread_attr_destroy(&attr);
@@ -488,7 +488,7 @@ int spawn(const GuestRegs& r, uint32_t port, bool suspended) {
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-  pthread_attr_setstacksize(&attr, 64 * 1024);
+  pthread_attr_setstacksize(&attr, 512 * 1024);
   pthread_t t;
   int err = create_host_thread(&t, &attr, host_thread_main, s);
   pthread_attr_destroy(&attr);

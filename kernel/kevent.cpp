@@ -1769,6 +1769,28 @@ void socket_waiting(int fd) {
   }
 }
 
+static void drop_fd_knotes_locked(int fd) {
+  release_queue_fd(fd);
+  set_sock_connecting(fd, false);
+  forget_socket(fd);
+  for (int i = 0; i < g_knote_end; ++i) {
+    auto& k = g_knotes[i];
+    if (!k.used || k.dying || k.kev.ident != uint64_t(fd)) continue;
+    if (k.kev.filter != EVFILT_READ && k.kev.filter != EVFILT_WRITE && k.kev.filter != EVFILT_SOCK) continue;
+    if (k.busy) {
+      k.enabled = false;
+      k.active = false;
+      k.dying = true;
+      if (k.in_epoll) {
+        k.in_epoll = false;
+        update_epoll(fd);
+      }
+    } else {
+      drop(i);
+    }
+  }
+}
+
 void fd_duplicated(int from, int to) {
   if (from < 0 || to < 0 || from == to) return;
   // A nonblocking connect has already left g_waiting, even before it has a peer.
@@ -1776,12 +1798,13 @@ void fd_duplicated(int from, int to) {
       !ever_tracked_fd(from) && !ever_tracked_fd(to))
     return;
   KevHold h;
-  release_queue_fd(to);
+  // dup2/dup3 may have replaced a watched descriptor while kevent() was registering on
+  // it; the pre-dup fd_closed() cannot see those knotes, so drop them now as well.
+  drop_fd_knotes_locked(to);
   if (int queue = kq_from_fd(from); queue >= 0) {
     g_queue_fds.push_back({to, queue});
     mark_tracked_fd(to);
   }
-  forget_socket(to);
   bool started = connect_started(from);
   if (started) mark_tracked_fd(to);
   set_sock_connecting(to, started);
@@ -1877,25 +1900,7 @@ int fd_closed(int fd) {
       break;
     }
   }
-  release_queue_fd(fd);
-  set_sock_connecting(fd, false);
-  forget_socket(fd);
-  for (int i = 0; i < g_knote_end; ++i) {
-    auto& k = g_knotes[i];
-    if (!k.used || k.dying || k.kev.ident != uint64_t(fd)) continue;
-    if (k.kev.filter != EVFILT_READ && k.kev.filter != EVFILT_WRITE && k.kev.filter != EVFILT_SOCK) continue;
-    if (k.busy) {
-      k.enabled = false;
-      k.active = false;
-      k.dying = true;
-      if (k.in_epoll) {
-        k.in_epoll = false;
-        update_epoll(fd);
-      }
-    } else {
-      drop(i);
-    }
-  }
+  drop_fd_knotes_locked(fd);
   return 0;
 }
 
