@@ -520,8 +520,9 @@ jobs:
           time IDROID_PREPARE=skip scripts/test-guest.sh --no-host
       - name: Wallpaper preview and ABI tests
         run: |
-          # This job pins the iPhone cache. A missing overlay must fail the test.
-          test -s "$IDROID_LOCAL_DIR/root/private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld/idroid-cpu"
+          # This cache has no verified code patches for iOS 18.6.2, so idroid-cpu is
+          # intentionally absent; require the cache itself to be present.
+          test -s "$IDROID_LOCAL_DIR/root/private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64e"
           POSTER_SCRATCH="$RUNNER_TEMP/poster-scratch"
           mkdir -p "$POSTER_SCRATCH"
           "$IDROID_LOCAL_DIR/ikernel" --root "$IDROID_LOCAL_DIR/root" --scratch "$POSTER_SCRATCH" \
