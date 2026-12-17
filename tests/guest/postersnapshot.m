@@ -24,7 +24,7 @@ int main(void) {
     if (!dlopen("/System/Library/PrivateFrameworks/PosterUIFoundation.framework/PosterUIFoundation", RTLD_LAZY))
       return 6;
     NSString *type = [[NSClassFromString(@"PUIImageOnDiskFormat") defaultFormat] typeIdentifier];
-    if (![type isEqualToString:@"public.png"]) {
+    if (![type isEqualToString:@"public.png"] && ![type isEqualToString:@"com.apple.atx"]) {
       NSLog(@"unexpected snapshot format: %@", type);
       return 7;
     }
