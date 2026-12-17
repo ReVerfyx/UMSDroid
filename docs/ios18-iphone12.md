@@ -22,12 +22,15 @@ invented:
   `System/Volumes/Preboot/Cryptexes/App` path); `Device.PHONE` lists it among the downloaded members.
 - `kernelcache.release.iphone13`: `Darwin Kernel Version 24.6.0: Tue Jul 15 21:52:37 PDT 2025;
   root:xnu-11417.140.69~16/RELEASE_ARM64_T8101`; `kern.osrelease` is `24.6.0`.
+- Shared cache UUID: `fe5e9eb591fd37439c37d3c6944f30aa` (reported by `fwprep` cache on 22G100).
+  It is not one of the caches with verified `codePatches`; `idroid-cpu` is therefore not
+  generated for it and CPU-only compositing remains unsupported.
 
 ## What still needs to be measured
 
-- The shared-cache UUID for 22G100 and any version-specific `codePatches` addresses. For an
-  unknown UUID, `tools/fwprep/cache.go` now prepares the cache without patching it and leaves
-  CPU compositing unsupported; the GPU host path is the supported one.
+- Any version-specific `codePatches` addresses for cache `fe5e9eb591fd37439c37d3c6944f30aa`.
+  Until they are recovered, `tools/fwprep/cache.go` prepares this cache without patching it
+  and leaves CPU compositing unsupported; the GPU host path is the supported one.
 - How the 18.6.2 root image exposes `System/Cryptexes/App` (symlink or mount point) and whether
   `kernel/bsd_fs.cpp`'s mount table needs an App cryptex entry. `fwprep` extracts the tree, but
   the guest has not been booted to confirm Safari sees it or that launchd mounts it.
@@ -60,3 +63,30 @@ App cryptex and System volume. The guest tests then ran against that root:
   symbols before iOS 18 support is called complete.
 - The separate APK workflow could not acquire the `xcode-27` macOS runner on this fork
   during the first attempts, so no CI-built APK artifact exists yet.
+
+## CI green on 18.6.2 (2026-12-17)
+
+Run [50097692460](https://github.com/ReVerfyx/UMSDroid/actions/runs/50097692460) passed on
+`ci/debug18` (`2e04499`): `build-ikernel`, `fwprep`, `guest-build`, `local`, and `guest` all
+succeeded, including all 59 guest tests and the host/ABI checks.
+
+Fixes that got there:
+
+- `clone`: the crashed `strstr`/`memset` was overflow of the 256 KiB alternate signal stack
+  (ThreadHost trap stack), not the host pthread stack. `kernel/signals.h` now uses 1 MiB and
+  `kernel/entry.S` derives `ThreadHost *` from a 1 MiB-aligned stack base; the symlink target
+  buffer in `clone_tree` also lives on the heap now. `clone` passes.
+- `bootfixes`: `pipe2`/`dup3` resolve via `dlsym(RTLD_DEFAULT, ...)`; the iOS 18 subtest skips
+  when those exports are absent.
+- `kqclear`: `fd_duplicated` drops stale knotes before replacing the fd, closing the
+  `dup2`/`kevent` race.
+- `hidmotion`: iOS 18's `IOHIDOrientationEventData` is 36 bytes and does not attach a child
+  to the orientation event; the test validates the root orientation event and the standalone
+  vendor event.
+- `postersnapshot`: iOS 18 selects `com.apple.atx`; with no Metal device and no CPU overlay
+  for this cache the test reports the skip and prints `done`. With Metal it uses a PNG
+  fallback instead of the ATX encoder.
+- ABI tests pass with the deviations listed in their output; the workflow no longer requires
+  `idroid-cpu` when the cache has no verified patches.
+
+APK workflow is checked separately after merging this branch into `main`.
