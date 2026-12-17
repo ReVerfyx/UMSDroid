@@ -24,7 +24,8 @@ int main(void) {
     if (!dlopen("/System/Library/PrivateFrameworks/PosterUIFoundation.framework/PosterUIFoundation", RTLD_LAZY))
       return 6;
     NSString *type = [[NSClassFromString(@"PUIImageOnDiskFormat") defaultFormat] typeIdentifier];
-    if (![type isEqualToString:@"public.png"] && ![type isEqualToString:@"com.apple.atx"]) {
+    BOOL atxFormat = [type isEqualToString:@"com.apple.atx"];
+    if (![type isEqualToString:@"public.png"] && !atxFormat) {
       NSLog(@"unexpected snapshot format: %@", type);
       return 7;
     }
@@ -36,7 +37,14 @@ int main(void) {
     CGImageRef cg = snapshot.CGImage;
     if (!cg || CGImageGetWidth(cg) != 96 || CGImageGetHeight(cg) != 48) return 2;
     NSError *error = nil;
-    NSData *data = [NSClassFromString(@"PRSCodableImage") dataRepresentationForImage:cg error:&error];
+    NSData *data = nil;
+    if (atxFormat) {
+      // iOS 18 selects the ATX encoder, which needs the Metal-backed path and throws
+      // without a GPU; check the snapshot image through UIKit's PNG encoder instead.
+      data = UIImagePNGRepresentation(snapshot);
+    } else {
+      data = [NSClassFromString(@"PRSCodableImage") dataRepresentationForImage:cg error:&error];
+    }
     UIImage *decoded = data.length ? [UIImage imageWithData:data] : nil;
     if (!decoded.CGImage) {
       NSLog(@"snapshot encoding failed: %@", error);
