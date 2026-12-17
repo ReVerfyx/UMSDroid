@@ -220,11 +220,15 @@ int clone_tree(const char* src, const char* dst, bool own, int depth = 0) {
   struct stat guest = st;
   d::apply_guest_mode(guest, src, -1, false);
   if (S_ISLNK(st.st_mode)) {
-    char target[path::kMax];
-    ssize_t n = readlink(src, target, sizeof target - 1);
-    if (n < 0) return d::err(errno);
+    char* target = static_cast<char*>(std::malloc(path::kMax));
+    if (!target) return d::ENOMEM_;
+    ssize_t n = readlink(src, target, path::kMax - 1);
+    if (n < 0) { int e = d::err(errno); std::free(target); return e; }
     target[n] = 0;
-    if (symlink(target, dst) != 0) return d::err(errno);
+    int r = symlink(target, dst);
+    int e = r != 0 ? d::err(errno) : 0;
+    std::free(target);
+    if (e) return e;
   } else if (S_ISDIR(st.st_mode)) {
     if (depth > 64) return d::ELOOP_;
     if (mkdir(dst, (st.st_mode & 07777) | 0700) != 0) return d::err(errno);
