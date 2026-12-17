@@ -13,7 +13,7 @@ for src in tests/guest/*.c tests/guest/*.m; do
   case "$name" in
     motionattitude) extra="-framework UIKit -framework CoreMotion -framework CoreLocation" ;;
     surfaceport) extra="-framework CoreFoundation -framework IOSurface" ;;
-    postersnapshot) extra="-framework UIKit -framework QuartzCore -framework CoreGraphics" ;;
+    postersnapshot) extra="-framework UIKit -framework QuartzCore -framework CoreGraphics -framework Metal" ;;
     metaldev|metalpvrtc) extra="-framework Metal" ;;
     tone) extra="-framework AVFAudio" ;;
     surfacetiles) extra="-framework IOSurface" ;;

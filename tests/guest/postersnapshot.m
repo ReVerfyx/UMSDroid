@@ -4,6 +4,7 @@
 // launching Settings or changing a wallpaper. Interfaces from iOS 24B156.
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
+#import <Metal/Metal.h>
 #include <dlfcn.h>
 #include <stdio.h>
 
@@ -28,6 +29,11 @@ int main(void) {
     if (![type isEqualToString:@"public.png"] && !atxFormat) {
       NSLog(@"unexpected snapshot format: %@", type);
       return 7;
+    }
+    if (atxFormat && !MTLCreateSystemDefaultDevice()) {
+      puts("postersnapshot: skipped (ATX snapshot path needs Metal; no GPU)");
+      puts("done");
+      return 0;
     }
     UIView *view = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 48, 24)];
     view.layer.contentsScale = 2;
