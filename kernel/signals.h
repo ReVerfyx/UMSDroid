@@ -7,12 +7,12 @@
 
 namespace idroid {
 
-// At the base of every guest thread's 256 KiB-aligned alternate signal stack.
+// At the base of every guest thread's 1 MiB-aligned alternate signal stack.
 // [base, base + kAltStackOffset) sits below sigaltstack so signals can never overwrite
 // the fast-svc scratch/context area even during the stack switch back to guest code.
 struct ThreadHost {
   static constexpr uint64_t kMagic = 0x524f4944;  // "DIOR"
-  static constexpr uint64_t kStackSize = 0x40000;
+  static constexpr uint64_t kStackSize = 0x100000;
   static constexpr uint64_t kAltStackOffset = 0x2000;
   uint64_t magic;       // +0
   uint64_t host_x18;    // +8

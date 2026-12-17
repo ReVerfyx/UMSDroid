@@ -184,10 +184,10 @@ idroid_fast_svc_entry:
     mrs x0,  fpcr
     str w0,  [x17, #(TH_FAST_FPSR + 4)]
 
-    // Switch to host stack (strictly inside [th + 8KiB, th + 256KiB) so current_thread()
+    // Switch to host stack (strictly inside [th + 8KiB, th + 1MiB) so current_thread()
     // and sigaltstack both recognize it), host shadow call stack (x18), and bionic TLS.
-    add x0,  x17, #0x40, lsl #12        // th + 0x40000
-    sub sp,  x0,  #32                   // th + 0x3ffe0 (16-byte aligned)
+    add x0,  x17, #0x100, lsl #12       // th + 0x100000
+    sub sp,  x0,  #32                   // th + 0xffffe0 (16-byte aligned)
     mov x29, #0
     ldr x18, [x17, #TH_X18]
     ldr x0,  [x17, #TH_TPIDR]
@@ -199,7 +199,7 @@ idroid_fast_svc_entry:
 
     // Back from dispatch (works across fork and workqueue restart()).
     mov x17, sp
-    and x17, x17, #~(0x40000 - 1)       // x17 = ThreadHost* th
+    and x17, x17, #~(0x100000 - 1)      // x17 = ThreadHost* th
     msr tpidr_el0, x17                  // restore guest TPIDR_EL0 = th
 
     add x1,  x17, #TH_FAST_Q
@@ -255,7 +255,7 @@ idroid_signal_entry:
     str x10, [sp, #16]
     mov x29, sp
     mov x9, sp
-    and x9, x9, #~(0x40000 - 1)         // ThreadHost at the 256 KiB-aligned stack base
+    and x9, x9, #~(0x100000 - 1)        // ThreadHost at the 1 MiB-aligned stack base
     ldr x10, [x9, #TH_MAGIC]
     movz x11, #0x4944
     movk x11, #0x524f, lsl #16

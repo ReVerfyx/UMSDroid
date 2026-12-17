@@ -876,7 +876,7 @@ void threads_retired_reset() {
 bool thread_registered(const ThreadHost* th) { return live_has(th); }
 
 ThreadHost* thread_prepare() {
-  // 256 KiB, aligned to its size so the handler finds the block from sp.
+  // 1 MiB, aligned to its size so the handler finds the block from sp.
   constexpr uint64_t kSize = ThreadHost::kStackSize;
   uint64_t base = take_retired();
   if (!base) {
